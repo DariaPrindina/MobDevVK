@@ -10,36 +10,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
-class GetAppPageUseCaseTest {
+class GetRelatedAppsUseCaseTest {
 
     private val repository = FakeAppRepository()
-    private val useCase = GetAppPageUseCase(repository)
-
-    @Test
-    fun invoke_returnsRequestedApp() = runTest {
-        repository.apps = ids(4).map { appInfo(it) }
-
-        val page = useCase("app-2")
-
-        assertEquals("app-2", page.app.id)
-    }
+    private val useCase = GetRelatedAppsUseCase(repository)
 
     @Test
     fun invoke_similarAppsExcludeRequestedApp() = runTest {
         repository.apps = ids(4).map { appInfo(it) }
 
-        val page = useCase("app-1")
+        val related = useCase("app-1")
 
-        assertEquals(listOf("app-0", "app-2", "app-3"), page.similarApps.map { it.id })
+        assertEquals(listOf("app-0", "app-2", "app-3"), related.similarApps.map { it.id })
     }
 
     @Test
     fun invoke_similarAppsKeepCatalogOrder() = runTest {
         repository.apps = listOf(appInfo("c"), appInfo("a"), appInfo("b"))
 
-        val page = useCase("a")
+        val related = useCase("a")
 
-        assertEquals(listOf("c", "b"), page.similarApps.map { it.id })
+        assertEquals(listOf("c", "b"), related.similarApps.map { it.id })
     }
 
     @Test
@@ -50,13 +41,20 @@ class GetAppPageUseCaseTest {
     }
 
     @Test
+    fun invoke_unknownId_returnsWholeCatalogAsSimilar() = runTest {
+        repository.apps = ids(3).map { appInfo(it) }
+
+        assertEquals(ids(3), useCase("missing").similarApps.map { it.id })
+    }
+
+    @Test
     fun invoke_showcaseComesFromRepository() = runTest {
         repository.apps = ids(12).map { appInfo(it) }
         repository.showcaseApps = ids(9).map { appInfo(it) }
 
-        val page = useCase("app-11")
+        val related = useCase("app-11")
 
-        assertEquals(ids(9), page.showcaseApps.map { it.id })
+        assertEquals(ids(9), related.showcaseApps.map { it.id })
     }
 
     @Test
@@ -64,16 +62,9 @@ class GetAppPageUseCaseTest {
         repository.apps = ids(3).map { appInfo(it) }
         repository.showcaseApps = ids(3).map { appInfo(it) }
 
-        val page = useCase("app-0")
+        val related = useCase("app-0")
 
-        assertEquals(ids(3), page.showcaseApps.map { it.id })
-    }
-
-    @Test
-    fun invoke_unknownId_throwsNoSuchElement() = runTest {
-        repository.apps = ids(2).map { appInfo(it) }
-
-        assertFailsWith<NoSuchElementException> { useCase("missing") }
+        assertEquals(ids(3), related.showcaseApps.map { it.id })
     }
 
     @Test

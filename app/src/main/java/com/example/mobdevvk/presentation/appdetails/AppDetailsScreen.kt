@@ -58,15 +58,18 @@ fun AppDetailsScreen(
 
             is AppDetailsState.Content -> {
                 AppDetailsContent(
-                    app = currentState.app,
+                    appDetails = currentState.appDetails,
                     similarApps = currentState.similarApps,
                     showcaseApps = currentState.showcaseApps,
                     descriptionCollapsed = currentState.descriptionCollapsed,
                     installState = currentState.installState,
+                    isInWishlist = currentState.isInWishlist,
                     onBackClick = onBackClick,
+                    onWishlistClick = viewModel::toggleWishlist,
                     onShareClick = viewModel::showUnderDevelopmentMessage,
                     onInstallClick = viewModel::onInstallClick,
                     onReadMoreClick = viewModel::collapseDescription,
+                    onDeveloperClick = viewModel::showUnderDevelopmentMessage,
                     onSimilarAppDownloadClick = { viewModel.showUnderDevelopmentMessage() },
                     onShowcaseAppClick = onShowcaseAppClick,
                     modifier = contentModifier,

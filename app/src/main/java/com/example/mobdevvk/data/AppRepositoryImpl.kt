@@ -1,6 +1,5 @@
 package com.example.mobdevvk.data
 
-import com.example.mobdevvk.domain.AppDetails
 import com.example.mobdevvk.domain.AppInfo
 import com.example.mobdevvk.domain.AppRepository
 import kotlinx.coroutines.async
@@ -24,9 +23,6 @@ class AppRepositoryImpl @Inject constructor(
 
     override suspend fun getShowcaseApps(): List<AppInfo> =
         getApps().take(SHOWCASE_SIZE)
-
-    override suspend fun getAppDetails(id: String): AppDetails =
-        mapper.toDomain(api.getAppDetails(id))
 
     override suspend fun loadRatingsSequentially(ids: List<String>): Map<String, Float> {
         val ratings = mutableMapOf<String, Float>()

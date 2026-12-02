@@ -4,10 +4,15 @@ import com.example.mobdevvk.data.AppApi
 import com.example.mobdevvk.data.AppDetailsDto
 import com.example.mobdevvk.data.AppItemDto
 import com.example.mobdevvk.data.RatingApi
-import com.example.mobdevvk.domain.AppDetails
+import com.example.mobdevvk.data.local.AppDetailsDao
+import com.example.mobdevvk.data.local.AppDetailsEntity
 import com.example.mobdevvk.domain.AppInfo
 import com.example.mobdevvk.domain.AppRepository
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 class FakeAppApi(
     var catalog: List<AppItemDto> = emptyList(),
@@ -76,14 +81,30 @@ class FakeAppRepository(
         return showcaseApps
     }
 
-    override suspend fun getAppDetails(id: String): AppDetails =
-        throw UnsupportedOperationException()
-
     override suspend fun loadRatingsSequentially(ids: List<String>): Map<String, Float> =
         throw UnsupportedOperationException()
 
     override suspend fun loadRatingsInParallel(ids: List<String>): Map<String, Float> =
         throw UnsupportedOperationException()
+}
+
+class FakeAppDetailsDao : AppDetailsDao {
+
+    val entities = MutableStateFlow<Map<String, AppDetailsEntity>>(emptyMap())
+
+    override fun getAppDetails(id: String): Flow<AppDetailsEntity?> =
+        entities.map { it[id] }
+
+    override suspend fun insertAppDetails(entity: AppDetailsEntity) {
+        entities.update { it + (entity.id to entity) }
+    }
+
+    override suspend fun updateWishlistStatus(id: String, isInWishlist: Boolean) {
+        entities.update { current ->
+            val entity = current[id] ?: return@update current
+            current + (id to entity.copy(isInWishlist = isInWishlist))
+        }
+    }
 }
 
 suspend inline fun <reified T : Throwable> assertFailsWith(block: suspend () -> Unit): T {

@@ -1,5 +1,6 @@
 package com.example.mobdevvk.presentation.common
 
+import com.example.mobdevvk.domain.AppDetails
 import com.example.mobdevvk.domain.AppInfo
 import com.example.mobdevvk.domain.Category
 
@@ -12,3 +13,15 @@ val previewApp = AppInfo(
 )
 
 val previewApps = List(9) { index -> previewApp.copy(id = "app-$index", name = "Приложение ${index + 1}") }
+
+val previewAppDetails = AppDetails(
+    id = previewApp.id,
+    name = previewApp.name,
+    developer = "QuickSoft Inc.",
+    category = previewApp.category,
+    ageRating = 3,
+    size = 8.2f,
+    iconUrl = previewApp.iconUrl,
+    screenshotUrlList = emptyList(),
+    description = previewApp.description,
+)
