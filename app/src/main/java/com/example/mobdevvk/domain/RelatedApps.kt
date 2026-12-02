@@ -1,7 +1,6 @@
 package com.example.mobdevvk.domain
 
-data class AppPage(
-    val app: AppInfo,
+data class RelatedApps(
     val similarApps: List<AppInfo>,
     val showcaseApps: List<AppInfo>,
 )

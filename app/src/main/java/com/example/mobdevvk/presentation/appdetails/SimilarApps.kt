@@ -55,7 +55,7 @@ private fun SimilarAppItem(
         modifier = modifier.width(128.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AppIcon(app = app, size = 128.dp)
+        AppIcon(iconUrl = app.iconUrl, contentDescription = app.name, size = 128.dp)
         Text(text = app.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Button(
             onClick = onDownloadClick,

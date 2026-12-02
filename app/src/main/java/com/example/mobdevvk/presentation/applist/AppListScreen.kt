@@ -209,7 +209,7 @@ fun AppListItem(
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        AppIcon(app)
+        AppIcon(iconUrl = app.iconUrl, contentDescription = app.name)
         Spacer(Modifier.width(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,13 +239,14 @@ fun AppListItem(
 
 @Composable
 fun AppIcon(
-    app: AppInfo,
+    iconUrl: String,
+    contentDescription: String?,
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
 ) {
     AsyncImage(
-        model = app.iconUrl,
-        contentDescription = app.name,
+        model = iconUrl,
+        contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)

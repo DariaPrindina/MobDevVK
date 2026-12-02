@@ -4,7 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.example.mobdevvk.domain.GetAppPageUseCase
+import com.example.mobdevvk.domain.AppDetailsRepository
+import com.example.mobdevvk.domain.GetRelatedAppsUseCase
 import com.example.mobdevvk.presentation.navigation.AppDetailsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -13,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -21,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val getAppPage: GetAppPageUseCase,
+    private val appDetailsRepository: AppDetailsRepository,
+    private val getRelatedApps: GetRelatedAppsUseCase,
 ) : ViewModel() {
 
     private val appId = savedStateHandle.toRoute<AppDetailsRoute>().appId
@@ -33,25 +36,65 @@ class AppDetailsViewModel @Inject constructor(
     val events = _events.receiveAsFlow()
 
     private var installJob: Job? = null
+    private var loadJob: Job? = null
 
     init {
         loadApp()
     }
 
     fun loadApp() {
+        loadJob?.cancel()
+        _state.value = AppDetailsState.Loading
+        loadJob = viewModelScope.launch {
+            launch { observeAppDetails() }
+            launch { refreshAppDetails() }
+        }
+    }
+
+    fun toggleWishlist() {
         viewModelScope.launch {
-            _state.value = AppDetailsState.Loading
-            _state.value = try {
-                val page = getAppPage(appId)
-                AppDetailsState.Content(
-                    app = page.app,
-                    similarApps = page.similarApps,
-                    showcaseApps = page.showcaseApps,
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AppDetailsState.Error
+            appDetailsRepository.toggleWishlist(appId)
+        }
+    }
+
+    private suspend fun observeAppDetails() {
+        val relatedApps = try {
+            getRelatedApps(appId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _state.value = AppDetailsState.Error
+            return
+        }
+        appDetailsRepository.observeAppDetails(appId)
+            .catch { _state.value = AppDetailsState.Error }
+            .collect { appDetails ->
+                _state.update { current ->
+                    if (current is AppDetailsState.Content) {
+                        current.copy(
+                            appDetails = appDetails,
+                            isInWishlist = appDetails.isInWishlist,
+                        )
+                    } else {
+                        AppDetailsState.Content(
+                            appDetails = appDetails,
+                            similarApps = relatedApps.similarApps,
+                            showcaseApps = relatedApps.showcaseApps,
+                            isInWishlist = appDetails.isInWishlist,
+                        )
+                    }
+                }
+            }
+    }
+
+    private suspend fun refreshAppDetails() {
+        try {
+            appDetailsRepository.loadAppDetails(appId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (_state.value !is AppDetailsState.Content) {
+                _state.value = AppDetailsState.Error
             }
         }
     }

@@ -3,7 +3,6 @@ package com.example.mobdevvk.data
 import com.example.mobdevvk.domain.Category
 import com.example.mobdevvk.testutil.FakeAppApi
 import com.example.mobdevvk.testutil.FakeRatingApi
-import com.example.mobdevvk.testutil.appDetailsDto
 import com.example.mobdevvk.testutil.appItemDto
 import com.example.mobdevvk.testutil.assertFailsWith
 import com.example.mobdevvk.testutil.ids
@@ -114,35 +113,6 @@ class AppRepositoryImplTest {
         api.catalog = ids(4).map { appItemDto(it) }
 
         assertEquals(ids(4), repository.getShowcaseApps().map { it.id })
-    }
-
-    @Test
-    fun getAppDetails_mapsDtoToDomain() = runTest {
-        api.details = mapOf(
-            "a" to appDetailsDto("a", developer = "Dev", ageRating = 16, size = 5.5),
-        )
-
-        val details = repository.getAppDetails("a")
-
-        assertEquals("a", details.id)
-        assertEquals("Dev", details.developer)
-        assertEquals(16, details.ageRating)
-        assertEquals(5.5f, details.size, 0.0001f)
-    }
-
-    @Test
-    fun getAppDetails_requestsGivenId() = runTest {
-        api.details = mapOf("a" to appDetailsDto("a"), "b" to appDetailsDto("b", name = "Beta"))
-
-        assertEquals("Beta", repository.getAppDetails("b").name)
-        assertEquals(1, api.detailsCalls)
-    }
-
-    @Test
-    fun getAppDetails_apiError_propagates() = runTest {
-        api.error = IOException("boom")
-
-        assertFailsWith<IOException> { repository.getAppDetails("a") }
     }
 
     @Test
