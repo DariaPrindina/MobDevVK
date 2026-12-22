@@ -1,5 +1,6 @@
 package com.example.mobdevvk.presentation.appdetails
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -27,6 +32,8 @@ fun ScreenshotsList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    var selectedIndex by rememberSaveable(screenshotUrlList) { mutableStateOf<Int?>(null) }
+
     Column(modifier) {
         Text(
             text = stringResource(R.string.app_details_screenshots),
@@ -41,13 +48,23 @@ fun ScreenshotsList(
         ) { index ->
             AsyncImage(
                 model = screenshotUrlList[index],
-                contentDescription = null,
+                contentDescription = stringResource(R.string.screenshot_label, index + 1),
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(8.dp))
+                    .clickable { selectedIndex = index },
             )
         }
+    }
+
+    selectedIndex?.takeIf { it in screenshotUrlList.indices }?.let { index ->
+        ScreenshotViewer(
+            urls = screenshotUrlList,
+            index = index,
+            onSelect = { selectedIndex = it },
+            onClose = { selectedIndex = null },
+        )
     }
 }
 
